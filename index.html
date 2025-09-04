@@ -1,0 +1,641 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Date & Time Duration Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: white;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(30, 30, 30, 0.9);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            0% {
+                filter: hue-rotate(0deg) saturate(1) brightness(1);
+                box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+            }
+            50% {
+                filter: hue-rotate(180deg) saturate(1.5) brightness(1.1);
+                box-shadow: 0 0 40px rgba(255, 255, 255, 0.4), 0 0 60px rgba(100, 200, 255, 0.3);
+            }
+            100% {
+                filter: hue-rotate(360deg) saturate(1) brightness(1);
+                box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+            }
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        .calculator-section {
+            background: rgba(20, 20, 20, 0.8);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .date-input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        label {
+            min-width: 80px;
+            font-weight: bold;
+        }
+        input[type="text"] {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+            width: 120px;
+        }
+        select {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+        }
+        .calculate-btn {
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: rgba(20, 20, 20, 0.8);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #333;
+            transition: all 0.3s ease;
+        }
+        th {
+            background-color: #222;
+            font-weight: bold;
+            color: #ccc;
+        }
+        tr.result-row {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        tr.result-row:hover {
+            background-color: rgba(100, 150, 255, 0.1);
+            transform: scale(1.01);
+        }
+        tr.result-row.clicked {
+            background-color: rgba(100, 200, 100, 0.2);
+        }
+        .result-value {
+            font-weight: bold;
+            color: #ffcc00;
+        }
+        .current-date-info {
+            background: rgba(20, 20, 20, 0.8);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .settings-panel {
+            background: rgba(20, 20, 20, 0.8);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        .settings-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #ccc;
+        }
+        .time-calculator {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .time-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .time-input-group input {
+            width: 60px;
+            text-align: center;
+        }
+        .am-pm-select {
+            width: auto;
+        }
+        .swap-button {
+            background: #555;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 10px;
+        }
+        .now-button {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        @media (max-width: 768px) {
+            .date-input-group {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            input[type="text"], select {
+                width: 100%;
+            }
+            
+            .time-calculator {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Date & Time Duration Calculator</h1>
+        
+        <div class="current-date-info">
+            <p>Today: <span id="currentDate"></span></p>
+        </div>
+        
+        <div class="calculator-section">
+            <div class="date-input-group">
+                <label>Start Date:</label>
+                <input type="text" id="startDate" placeholder="MM/DD/YYYY">
+                <select id="startMonth">
+                    <option value="Jan">Jan</option>
+                    <option value="Feb">Feb</option>
+                    <option value="Mar">Mar</option>
+                    <option value="Apr">Apr</option>
+                    <option value="May">May</option>
+                    <option value="Jun">Jun</option>
+                    <option value="Jul">Jul</option>
+                    <option value="Aug">Aug</option>
+                    <option value="Sep">Sep</option>
+                    <option value="Oct">Oct</option>
+                    <option value="Nov">Nov</option>
+                    <option value="Dec">Dec</option>
+                </select>
+                <input type="number" id="startDay" placeholder="DD" min="1" max="31">
+                <input type="number" id="startYear" placeholder="YYYY" min="1900" max="2100">
+            </div>
+            <div class="date-input-group">
+                <label>End Date:</label>
+                <input type="text" id="endDate" placeholder="MM/DD/YYYY">
+                <select id="endMonth">
+                    <option value="Jan">Jan</option>
+                    <option value="Feb">Feb</option>
+                    <option value="Mar">Mar</option>
+                    <option value="Apr">Apr</option>
+                    <option value="May">May</option>
+                    <option value="Jun">Jun</option>
+                    <option value="Jul">Jul</option>
+                    <option value="Aug">Aug</option>
+                    <option value="Sep">Sep</option>
+                    <option value="Oct">Oct</option>
+                    <option value="Nov">Nov</option>
+                    <option value="Dec">Dec</option>
+                </select>
+                <input type="number" id="endDay" placeholder="DD" min="1" max="31">
+                <input type="number" id="endYear" placeholder="YYYY" min="1900" max="2100">
+            </div>
+            <button class="calculate-btn" onclick="calculateDateDifference()">Calculate Date Difference</button>
+        </div>
+        
+        <div class="calculator-section">
+            <h2>Time Duration Calculator</h2>
+            <div class="time-calculator">
+                <div>
+                    <div class="time-input-group">
+                        <label>Start Time:</label>
+                        <input type="number" id="startHour" min="1" max="12" placeholder="8">
+                        <input type="number" id="startMinute" min="0" max="59" placeholder="30">
+                        <input type="number" id="startSecond" min="0" max="59" placeholder="0">
+                        <select class="am-pm-select" id="startAmPm">
+                            <option value="AM">AM</option>
+                            <option value="PM">PM</option>
+                        </select>
+                    </div>
+                    <button class="now-button" onclick="setNow('start')">Now</button>
+                </div>
+                
+                <div>
+                    <button class="swap-button" onclick="swapTimes()">Swap</button>
+                </div>
+                
+                <div>
+                    <div class="time-input-group">
+                        <label>End Time:</label>
+                        <input type="number" id="endHour" min="1" max="12" placeholder="5">
+                        <input type="number" id="endMinute" min="0" max="59" placeholder="30">
+                        <input type="number" id="endSecond" min="0" max="59" placeholder="0">
+                        <select class="am-pm-select" id="endAmPm">
+                            <option value="AM">AM</option>
+                            <option value="PM" selected>PM</option>
+                        </select>
+                    </div>
+                    <button class="now-button" onclick="setNow('end')">Now</button>
+                </div>
+            </div>
+            <button class="calculate-btn" onclick="calculateTimeDuration()" style="margin-top: 20px;">Calculate Time Difference</button>
+        </div>
+        
+        <div class="settings-panel">
+            <div class="settings-title">Settings</div>
+            <label class="toggle-switch">
+                <input type="checkbox" id="includeHolidays" checked>
+                <span class="slider"></span>
+            </label>
+            <span style="margin-left: 10px;">Include Holidays</span>
+        </div>
+        
+        <table class="results-table" id="resultsTable">
+            <thead>
+                <tr>
+                    <th>Years</th>
+                    <th>Months</th>
+                    <th>Weeks</th>
+                    <th>Days</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Date difference results will go here -->
+            </tbody>
+        </table>
+        
+        <table class="results-table" id="timeResultsTable" style="display: none;">
+            <thead>
+                <tr>
+                    <th>Hours</th>
+                    <th>Minutes</th>
+                    <th>Seconds</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Time difference results will go here -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Initialize current date display
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+        }
+        
+        // Format date inputs
+        function formatDateInput(inputId) {
+            const input = document.getElementById(inputId);
+            input.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\\D/g, '');
+                if (value.length > 2) {
+                    value = value.substring(0, 2) + '/' + value.substring(2);
+                }
+                if (value.length > 5) {
+                    value = value.substring(0, 5) + '/' + value.substring(5, 9);
+                }
+                e.target.value = value;
+            });
+        }
+        
+        // Calculate date difference
+        function calculateDateDifference() {
+            const startDateStr = getInputDate('startDate', 'startMonth', 'startDay', 'startYear');
+            const endDateStr = getInputDate('endDate', 'endMonth', 'endDay', 'endYear');
+            
+            if (!startDateStr || !endDateStr) {
+                alert('Please enter valid dates for both start and end dates.');
+                return;
+            }
+            
+            const startDate = new Date(startDateStr);
+            const endDate = new Date(endDateStr);
+            
+            if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+                alert('Invalid date format. Please check your entries.');
+                return;
+            }
+            
+            if (startDate >= endDate) {
+                alert('End date must be after start date.');
+                return;
+            }
+            
+            const diff = getDateDifference(startDate, endDate);
+            displayDateResults(diff);
+        }
+        
+        // Get formatted date string from inputs
+        function getInputDate(dateId, monthId, dayId, yearId) {
+            const monthSelect = document.getElementById(monthId);
+            const monthMap = {
+                'Jan': 0, 'Feb': 1, 'Mar': 2, 'Apr': 3, 'May': 4, 'Jun': 5,
+                'Jul': 6, 'Aug': 7, 'Sep': 8, 'Oct': 9, 'Nov': 10, 'Dec': 11
+            };
+            const month = monthMap[monthSelect.value];
+            const day = parseInt(document.getElementById(dayId).value) || 1;
+            const year = parseInt(document.getElementById(yearId).value) || new Date().getFullYear();
+            return `${month + 1}/${day}/${year}`;
+        }
+        
+        // Calculate precise date difference
+        function getDateDifference(start, end) {
+            const millisecondsPerDay = 24 * 60 * 60 * 1000;
+            const millisecondsPerWeek = 7 * millisecondsPerDay;
+            const millisecondsPerMonth = 30.44 * millisecondsPerDay; // Average month length
+            
+            const totalMilliseconds = end - start;
+            const totalDays = Math.floor(totalMilliseconds / millisecondsPerDay);
+            const totalWeeks = Math.floor(totalMilliseconds / millisecondsPerWeek);
+            const totalMonths = Math.floor(totalMilliseconds / millisecondsPerMonth);
+            const totalYears = Math.floor(totalMonths / 12);
+            
+            return {
+                years: totalYears,
+                months: totalMonths % 12,
+                weeks: totalWeeks,
+                days: totalDays
+            };
+        }
+        
+        // Display date results in table
+        function displayDateResults(diff) {
+            const tbody = document.getElementById('resultsTable').getElementsByTagName('tbody')[0];
+            tbody.innerHTML = '';
+            
+            const row = document.createElement('tr');
+            row.className = 'result-row';
+            row.onclick = () => speakResult(diff);
+            row.innerHTML = `
+                <td><span class="result-value">${diff.years}</span> years</td>
+                <td><span class="result-value">${diff.months}</span> months</td>
+                <td><span class="result-value">${diff.weeks}</span> weeks</td>
+                <td><span class="result-value">${diff.days}</span> days</td>
+            `;
+            tbody.appendChild(row);
+            
+            // Hide time results table
+            document.getElementById('timeResultsTable').style.display = 'none';
+        }
+        
+        // Calculate time duration
+        function calculateTimeDuration() {
+            const startTime = getTimeValue('start');
+            const endTime = getTimeValue('end');
+            
+            if (!startTime || !endTime) {
+                alert('Please enter valid times for both start and end.');
+                return;
+            }
+            
+            const duration = getTimeDifference(startTime, endTime);
+            displayTimeResults(duration);
+        }
+        
+        // Get time value from inputs
+        function getTimeValue(type) {
+            const hour = parseInt(document.getElementById(`${type}Hour`).value);
+            const minute = parseInt(document.getElementById(`${type}Minute`).value);
+            const second = parseInt(document.getElementById(`${type}Second`).value);
+            const ampm = document.getElementById(`${type}AmPm`).value;
+            
+            if (isNaN(hour) || isNaN(minute) || isNaN(second)) {
+                return null;
+            }
+            
+            // Convert to 24-hour format
+            let hour24 = hour;
+            if (ampm === 'PM' && hour !== 12) {
+                hour24 += 12;
+            } else if (ampm === 'AM' && hour === 12) {
+                hour24 = 0;
+            }
+            
+            return {
+                hour: hour24,
+                minute: minute,
+                second: second
+            };
+        }
+        
+        // Calculate time difference
+        function getTimeDifference(startTime, endTime) {
+            // Create date objects for today with the given times
+            const today = new Date();
+            const startDateTime = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 
+                                         startTime.hour, startTime.minute, startTime.second);
+            const endDateTime = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 
+                                       endTime.hour, endTime.minute, endTime.second);
+            
+            // If end time is before start time, assume it's the next day
+            if (endDateTime <= startDateTime) {
+                endDateTime.setDate(endDateTime.getDate() + 1);
+            }
+            
+            const diffMs = endDateTime - startDateTime;
+            const diffSec = Math.floor(diffMs / 1000);
+            const diffMin = Math.floor(diffSec / 60);
+            const diffHr = Math.floor(diffMin / 60);
+            
+            return {
+                hours: diffHr,
+                minutes: diffMin % 60,
+                seconds: diffSec % 60
+            };
+        }
+        
+        // Display time results in table
+        function displayTimeResults(duration) {
+            const tbody = document.getElementById('timeResultsTable').getElementsByTagName('tbody')[0];
+            tbody.innerHTML = '';
+            
+            const row = document.createElement('tr');
+            row.className = 'result-row';
+            row.onclick = () => speakTimeResult(duration);
+            row.innerHTML = `
+                <td><span class="result-value">${duration.hours}</span> hours</td>
+                <td><span class="result-value">${duration.minutes}</span> minutes</td>
+                <td><span class="result-value">${duration.seconds}</span> seconds</td>
+            `;
+            tbody.appendChild(row);
+            
+            // Show time results table
+            document.getElementById('timeResultsTable').style.display = 'table';
+            document.getElementById('resultsTable').style.display = 'none';
+        }
+        
+        // Set current time to Now button
+        function setNow(type) {
+            const now = new Date();
+            const hour = now.getHours();
+            const minute = now.getMinutes();
+            const second = now.getSeconds();
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const hour12 = hour % 12 || 12;
+            
+            document.getElementById(`${type}Hour`).value = hour12;
+            document.getElementById(`${type}Minute`).value = minute;
+            document.getElementById(`${type}Second`).value = second;
+            document.getElementById(`${type}AmPm`).value = ampm;
+        }
+        
+        // Swap start and end times
+        function swapTimes() {
+            const startHour = document.getElementById('startHour').value;
+            const startMinute = document.getElementById('startMinute').value;
+            const startSecond = document.getElementById('startSecond').value;
+            const startAmPm = document.getElementById('startAmPm').value;
+            
+            const endHour = document.getElementById('endHour').value;
+            const endMinute = document.getElementById('endMinute').value;
+            const endSecond = document.getElementById('endSecond').value;
+            const endAmPm = document.getElementById('endAmPm').value;
+            
+            document.getElementById('startHour').value = endHour;
+            document.getElementById('startMinute').value = endMinute;
+            document.getElementById('startSecond').value = endSecond;
+            document.getElementById('startAmPm').value = endAmPm;
+            
+            document.getElementById('endHour').value = startHour;
+            document.getElementById('endMinute').value = startMinute;
+            document.getElementById('endSecond').value = startSecond;
+            document.getElementById('endAmPm').value = startAmPm;
+        }
+        
+        // Text-to-speech functionality for date results
+        function speakResult(diff) {
+            const resultRow = document.querySelector('.result-row');
+            resultRow.classList.add('clicked');
+            const textToSpeak = `The time difference is ${diff.years} years, ${diff.months} months, ${diff.weeks} weeks, and ${diff.days} days.`;
+            
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                
+                // Set voice properties
+                utterance.rate = 1;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                
+                // Try to get a female voice if available
+                const voices = speechSynthesis.getVoices();
+                const femaleVoice = voices.find(voice => 
+                    voice.name.includes('Female') || 
+                    voice.name.toLowerCase().includes('female')
+                );
+                
+                if (femaleVoice) {
+                    utterance.voice = femaleVoice;
+                }
+                
+                speechSynthesis.speak(utterance);
+            }
+            
+            // Remove clicked state after speaking
+            setTimeout(() => {
+                resultRow.classList.remove('clicked');
+            }, 3000);
+        }
+        
+        // Text-to-speech functionality for time results
+        function speakTimeResult(duration) {
+            const resultRow = document.querySelector('#timeResultsTable .result-row');
+            resultRow.classList.add('clicked');
+            const textToSpeak = `The time difference is ${duration.hours} hours, ${duration.minutes} minutes, and ${duration.seconds} seconds.`;
+            
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                
+                // Set voice properties
+                utterance.rate = 1;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                
+                // Try to get a female voice if available
+                const voices = speechSynthesis.getVoices();
+                const femaleVoice = voices.find(voice => 
+                    voice.name.includes('Female') || 
+                    voice.name.toLowerCase().includes('female')
+                );
+                
+                if (femaleVoice) {
+                    utterance.voice = femaleVoice;
+                }
+                
+                speechSynthesis.speak(utterance);
+            }
+            
+            // Remove clicked state after speaking
+            setTimeout(() => {
+                resultRow.classList.remove('clicked');
+            }, 3000);
+        }
+        
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCurrentDate();
+            formatDateInput('startDate');
+            formatDateInput('endDate');
+            
+            // Set default times
+            document.getElementById('startHour').value = 8;
+            document.getElementById('startMinute').value = 30;
+            document.getElementById('startSecond').value = 0;
+            document.getElementById('startAmPm').value = 'AM';
+            
+            document.getElementById('endHour').value = 5;
+            document.getElementById('endMinute').value = 30;
+            document.getElementById('endSecond').value = 0;
+            document.getElementById('endAmPm').value = 'PM';
+        });
+    </script>
+</body>
+</html>
